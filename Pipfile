@@ -9,7 +9,7 @@ appdaemon = "*"
 appdaemon-testing = {editable = true,file = "."}
 black = "*"
 flake8 = "*"
-pdoc3 = "*"
+mkdocs = "*"
 
 [packages]
 

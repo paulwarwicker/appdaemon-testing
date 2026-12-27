@@ -5,4 +5,5 @@
 dist/
 target/
 build/
+site/
 __pycache__

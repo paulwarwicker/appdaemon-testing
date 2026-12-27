@@ -18,7 +18,8 @@ pip install appdaemon-testing pytest pytest-asyncio
 
 ## Full Documentation
 
-An enhanced, source-linked version of the documentation below as well as complete [API documentation](https://nickwhyte.com/appdaemon-testing/#header-submodules) is available [here](https://nickwhyte.com/appdaemon-testing/)
+The complete Markdown documentation and API reference are published on
+[Read the Docs](https://appdaemon-testing.readthedocs.io/en/latest/).
 
 ## Writing your first test
 

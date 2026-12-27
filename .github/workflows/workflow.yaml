@@ -18,6 +18,7 @@ jobs:
           python -m pip install pipenv
           pipenv install --system --dev
           python -m pip install .
+          python -m pip install -r requirements-docs.txt
 
       - name: 'Check Formatting (flake8)'
         run: flake8 .
