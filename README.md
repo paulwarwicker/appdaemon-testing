@@ -4,6 +4,7 @@ Ergonomic and pythonic unit testing for AppDaemon apps. Utilities to allow you t
 The test plugin supports modern AppDaemon applications and Python 3.14, including
 async application initialization and AppDaemon's `AppConfig` constructor.
 
+None of this would be possible without the original work by Nick Whyte.
 ## Install
 
 ```sh
