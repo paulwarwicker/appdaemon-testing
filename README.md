@@ -1,11 +1,20 @@
 # appdaemon-testing
 Ergonomic and pythonic unit testing for AppDaemon apps. Utilities to allow you to test your AppDaemon home automation apps using all the _pythonic_ testing patterns you are already familiar with.
 
+The test plugin supports modern AppDaemon applications and Python 3.14, including
+async application initialization and AppDaemon's `AppConfig` constructor.
+
 ## Install
 
 ```sh
 pip install appdaemon-testing
-``` 
+```
+
+For pytest testing, install pytest too:
+
+```sh
+pip install appdaemon-testing pytest pytest-asyncio
+```
 
 ## Full Documentation
 
@@ -17,7 +26,7 @@ This demo assumes you will use [`pytest`](https://docs.pytest.org/en/latest/) as
 
 ```sh
 pip install appdaemon-testing pytest
-``` 
+```
 
 In your `appdaemon` configuration directory, introduce a new `tests` directory. This is where we are going to write the tests for your apps.
 
@@ -54,9 +63,16 @@ class LivingRoomMotion(hass.Hass):
 
 Create a new file, `tests/test_living_room_motion.py`. This is where we will write the tests for our automation.
 
-First we will declare an _`appdaemon_testing.pytest.automation_fixture`_:
+Import the automation fixture and declare it with
+_`appdaemon_testing.pytest_plugin.automation_fixture`_:
 
 ```py
+from unittest import mock
+
+from appdaemon_testing.pytest_plugin import automation_fixture
+from apps.living_room_motion import LivingRoomMotion
+
+
 @automation_fixture(
     LivingRoomMotion,
     args={
@@ -78,7 +94,7 @@ def test_callbacks_are_registered(hass_driver, living_room_motion: LivingRoomMot
         living_room_motion.on_motion_detected, "binary_sensor.motion_detected")
 ```
 
-We use the `appdaemon_testing.pytest.hass_driver` fixture to obtain mock implementations of methods that exist on the AppDaemon Hass API. We can query these mocks and make assertions on their values. In this test we make an assertion that `listen_state` is called once with the specified parameters.
+We use the `hass_driver` fixture from `appdaemon_testing.pytest_plugin` to obtain mock implementations of methods that exist on the AppDaemon Hass API. We can query these mocks and make assertions on their values. In this test we make an assertion that `listen_state` is called once with the specified parameters.
 
 We will next write a test to make an assertion that the lights are turned on when motion is detected:
 
@@ -100,19 +116,23 @@ def test_lights_are_turned_on_when_motion_detected(
 
 This test uses the `HassDriver.setup()` context manager to set the initial state for testing. When execution is within `HassDriver.setup()` all state updates will not be triggered.
 
-With the initial state configured, we can now proceed to triggering the state change (`HassDriver.set_state`). After the state change has occured, we can then begin to make assertions about calls made to the underlying API. In this test we wish to make assertions that `turn_on` is called. We obtain the `turn_on` mock implementation and make assertions about its calls and call count.  
+With the initial state configured, we can now proceed to triggering the state change (`HassDriver.set_state`). After the state change has occurred, we can then begin to make assertions about calls made to the underlying API. In this test we wish to make assertions that `turn_on` is called. We obtain the `turn_on` mock implementation and make assertions about its calls and call count.
 
-You can see this full example and example directory structure within the [`example`](https://github.com/nickw444/appdaemon-testing/tree/master/example) directory in this repo.
+You can see this full example and example directory structure within the [`example`](https://github.com/paulwarwicker/appdaemon-testing/tree/develop/example) directory in this repo.
 
 
 ## [`pytest`](https://docs.pytest.org/en/latest/) plugin
 
-The `appdaemon_testing.pytest` package provides a handy `appdaemon_testing.pytest.hass_driver` fixture to allow you easy access to the global `HassDriver` instance. This fixture takes care of ensuring AppDaemon base class methods are patched.
+The `appdaemon_testing.pytest_plugin` package provides a `hass_driver` fixture,
+giving tests easy access to a `HassDriver` instance. The package is registered as
+a pytest plugin and takes care of patching AppDaemon base-class methods.
 
-Additionally, it provides a decorator, `appdaemon_testing.pytest.automation_fixture` which can be used to declare automation fixtures. It can be used like so:
+Additionally, it provides the
+`appdaemon_testing.pytest_plugin.automation_fixture` decorator for declaring
+automation fixtures. It can be used like so:
 
 ```py
-from appdaemon_testing.pytest import automation_fixture
+from appdaemon_testing.pytest_plugin import automation_fixture
 from apps.living_room_motion import LivingRoomMotion
 
 
@@ -123,6 +143,28 @@ from apps.living_room_motion import LivingRoomMotion
         "light_entities": ["light.1", "light.2", "light.3"],
     },
 )
+def living_room_motion() -> LivingRoomMotion:
+    pass
+```
+
+Automation arguments can be supplied with the `args` mapping, as above, or as
+direct keyword arguments:
+
+```py
+@automation_fixture(
+    LivingRoomMotion,
+    motion_entity="binary_sensor.motion_detected",
+    light_entities=["light.1", "light.2", "light.3"],
+)
+def living_room_motion() -> LivingRoomMotion:
+    pass
+```
+
+Set `initialize=False` when an application should not call `initialize()` while
+the fixture is being created:
+
+```py
+@automation_fixture(LivingRoomMotion, initialize=False)
 def living_room_motion() -> LivingRoomMotion:
     pass
 ```
