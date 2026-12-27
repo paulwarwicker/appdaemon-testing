@@ -170,3 +170,5 @@ the fixture is being created:
 def living_room_motion() -> LivingRoomMotion:
     pass
 ```
+
+[![Python CI](https://github.com/paulwarwicker/appdaemon-testing/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/paulwarwicker/appdaemon-testing/actions/workflows/ci.yml)
