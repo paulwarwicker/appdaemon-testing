@@ -1,6 +1,6 @@
 from unittest import mock
 
-from appdaemon_testing.pytest import automation_fixture
+from appdaemon_testing.pytest_plugin import automation_fixture
 from apps.living_room_motion import LivingRoomMotion
 
 
