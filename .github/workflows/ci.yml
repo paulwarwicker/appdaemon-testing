@@ -37,11 +37,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e .
-          python -m pip install pytest pytest-asyncio
+          python -m pip install pytest pytest-asyncio appdaemon
 
-      - name: Run tests
+      - name: Run framework tests
         run: |
-          python -m pytest tests/ -v
+          python -m pytest appdaemon_testing_tests/ -v
+
+      - name: Run example tests
+        run: |
+          python -m pytest example/tests/ -v
 
   package:
     name: Build and validate package
